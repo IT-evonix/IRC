@@ -1,0 +1,1727 @@
+/* ============================================================
+   Figma "home" frame — 1440 x 3661
+   Colors: red #af251c | footer #3c3c3c | page #ffffff
+   Fonts: Poppins (400/500/600/700), Work Sans (400/500), Outfit (400)
+   ============================================================ */
+:root {
+  --red: #af251c;
+  --ink: #000000;
+  --footer: #3c3c3c;
+}
+
+/* ============ BOOTSTRAP CONTAINER (matches Figma 1280px content width) ============
+   Plain Bootstrap .container = 1320px at >=1400px viewport; the Figma design uses
+   1280px content with 80px side margins, so we override it (loaded after BS CDN,
+   same specificity, so this wins). Side gutters are removed at desktop so content
+   spans the full 1280px exactly like the design; below 1400px Bootstrap's default
+   responsive gutters/widths apply. */
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1280px;
+    --bs-gutter-x: 0;
+  }
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  /* keep anchor targets clear of the fixed header */
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #fff;
+  color: var(--ink);
+  line-height: 1.5;
+  padding-top: 80px;
+  /* compensates for the fixed header so page y-positions stay Figma-exact */
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Neutralize Bootstrap reboot margins/padding.
+   Our `*` reset has lower specificity than Bootstrap's element selectors
+   (e.g. `p { margin-bottom: 1rem }`, `ul { padding-left: 2rem }`), so they must
+   be reset explicitly here (style.css loads after the Bootstrap CDN, same
+   specificity, so these win). */
+h1, h2, h3, h4, h5, h6, p, dl, figure, blockquote, fieldset {
+  margin: 0;
+}
+
+ul, ol {
+  margin: 0;
+  padding: 0;
+}
+
+/* ============ HEADER (80px, inner bar 1280x62 r8) ============
+   Fixed + smart-sticky: hidden while scrolling down, revealed on scroll up
+   (JS toggles .header-hidden / .header-scrolled). body has padding-top:80px
+   to keep the page layout exactly where it was when the header was in flow. */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  padding-top: 9px;
+  /* centers the 62px bar in the 80px header.
+                       padding (unlike margin) cannot collapse out of the header */
+  background: #fff;
+  z-index: 100;
+  transform: translateY(0);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.site-header.header-hidden {
+  transform: translateY(-100%);
+}
+
+.site-header.header-scrolled {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+}
+
+.header-bar {
+  height: 62px;
+  background: #fff;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand img {
+  width: 301px;
+  height: 62px;
+  object-fit: contain;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.nav-link {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #000;
+  transition: color .2s;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--red);
+}
+
+.btn-register {
+  background: var(--red);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: background .2s;
+}
+
+.btn-register:hover {
+  background: #8f1e16;
+}
+
+.btn-register i {
+  font-size: 11px;
+  margin-left: 8px;
+  transition: transform .2s ease;
+}
+
+/* ---- Register Now dropdown (hover on desktop, click on mobile) ---- */
+.nav-dd {
+  position: relative;
+  display: flex;
+  /* blockifies the anchor so its 40px height counts */
+  align-items: center;
+}
+
+.dd-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 10px;
+  min-width: 230px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+  padding: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s;
+  z-index: 120;
+}
+
+/* invisible bridge so the hover doesn't break while crossing the 10px gap */
+.dd-menu::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 0;
+  right: 0;
+  height: 14px;
+}
+
+.nav-dd:hover .dd-menu,
+.nav-dd.open .dd-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.nav-dd:hover .btn-register i,
+.nav-dd.open .btn-register i {
+  transform: rotate(180deg);
+}
+
+.dd-item {
+  display: block;
+  padding: 11px 16px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #111;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+
+.dd-item:hover {
+  background: #f4f4f4;
+  color: var(--red);
+}
+
+/* ---- Mobile bottom sticky Register bar (shown ≤992px, like an app quick-action bar) ---- */
+.reg-float {
+  display: none;
+  position: fixed;
+  z-index: 95;
+}
+
+.nav-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: var(--red);
+  cursor: pointer;
+}
+
+/* ============ BANNER (1440x540, starts y=76 → -4px overlap) ============ */
+.banner {
+  /* margin-top: -4px; */
+  line-height: 0;
+}
+
+.banner img {
+  width: 100%;
+  height: auto;
+}
+
+/* ============ COUNTDOWN (right, 400x113 white, boxes 85x81) ============ */
+.countdown-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.countdown {
+  width: 400px;
+  background: #fff;
+  padding: 16px 16px 16px 20px;
+  display: flex;
+  gap: 8px;
+  box-shadow: -6px 6px 20px #dedede9c;
+  border-radius: 0 0 0 8px;
+}
+
+.cd-box {
+  width: 85px;
+  height: 81px;
+  background: rgba(2, 2, 2, 0.44);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8px;
+  gap: 4px;
+}
+
+.cd-num {
+  font-size: 35px;
+  font-weight: 600;
+  /* line-height: 49px; */
+  line-height: 1;
+  color: #fff;
+}
+
+.cd-label {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  color: #dbdbdb;
+}
+
+/* ============ ABOUT (y=789, content 1280, text col 628) ============ */
+.about {
+  margin-top: 60px;
+  /* countdown ends 729 → about 789 */
+}
+
+.about-inner {
+  position: relative;
+  min-height: 441px;
+}
+
+.about-text {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.about-label {
+  display: block;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 23.5px;
+  color: var(--red);
+}
+
+.about-title {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 51px;
+  margin-top: 16px;
+  /* y=828 (label ends 812 +16) */
+}
+
+.about-desc {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  margin-top: 16px;
+  /* y=946 */
+}
+
+.btn-red {
+  display: inline-block;
+  background: var(--red);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  margin-top: 16px;
+  /* y=1226 */
+  transition: background .2s;
+}
+
+.btn-red:hover {
+  background: #8f1e16;
+}
+
+/* Overview images — mobile-first: uniform 3-column square grid (below 993px).
+   The exact Figma side-by-side layout (absolute % positions inside a 603x441
+   box) is applied in the min-width: 993px block at the end of this file. */
+.about-images {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.about-images .ai {
+  position: static;
+  border-radius: 0;
+  transition: transform .5s cubic-bezier(.22, .61, .36, 1),
+    box-shadow .5s ease,
+    filter .5s ease;
+  /* clip-path is intentionally NOT transitioned — GSAP drives it frame by frame */
+}
+
+/* Gentle hover on the overview images: soft zoom + lift + slight saturation.
+   Guarded to pointer devices so touch screens don't get a "stuck" hover. */
+@media (hover: hover) and (pointer: fine) {
+  .about-images .ai:hover {
+    transform: scale(1.02);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .22);
+    filter: saturate(1.06);
+    z-index: 2;
+    /* keep the lifted image above its neighbours */
+  }
+}
+
+.ai-1,
+.ai-2,
+.ai-3 {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+/* ============ SCHEDULE (y=1366, 1440x819, bg image) ============ */
+.schedule {
+  margin-top: 100px;
+  /* button ends 1266 → 1366 */
+  background: #2a2a2a url('../assets/schedule-bg.webp') center/cover no-repeat;
+  padding: 40px 0;
+  text-align: center;
+  color: #fff;
+}
+
+.sch-label {
+  display: block;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 23.5px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.sch-title {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 51px;
+  margin-top: 8px;
+  /* y=1437 (label ends 1429.5) */
+}
+
+/* Tabs: total 617 wide (295 + 16 + 306), y=1512 */
+.day-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.day-tab {
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: background .25s;
+}
+
+.tab-1 {
+  width: 295px;
+}
+
+.tab-2 {
+  width: 306px;
+}
+
+.day-tab strong {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 30px;
+}
+
+.tab-sub {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.tab-date {
+  font-family: 'Work Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 16.4px;
+  color: #e5e5e5;
+}
+
+.day-tab.active {
+  background: var(--red);
+}
+
+.day-tab:not(.active) {
+  background: rgba(255, 255, 255, 0.23);
+}
+
+.day-tab:not(.active):hover {
+  background: rgba(255, 255, 255, 0.33);
+}
+
+/* Panel: 893x520 r16, black 70%, pad 40, y=1625 */
+.sch-panel {
+  display: none;
+  width: 893px;
+  max-width: calc(100% - 40px);
+  margin: 27px auto 0;
+  /* tabs end 1598 → panel 1625 */
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 16px;
+  padding: 40px;
+  text-align: left;
+}
+
+.sch-panel.active {
+  display: block;
+}
+
+/* Rows: pad 8, gap 16 (frame gap), inner gap 26 */
+.sch-row {
+  display: grid;
+  grid-template-columns: 192px 1fr;
+  gap: 26px;
+  align-items: center;
+  padding: 8px;
+}
+
+.sch-row+.sch-row {
+  margin-top: 16px;
+}
+
+.sch-time {
+  font-family: 'Work Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 18.8px;
+  color: #fff;
+}
+
+.sch-desc {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #fff;
+}
+
+.sch-desc strong {
+  display: block;
+  font-weight: 600;
+}
+
+/* ============ SPEAKERS (y=2285, grid 1280, cards 302, gap 24) ============ */
+.speakers {
+  margin-top: 100px;
+  /* schedule ends 2185 → 2285 */
+  padding-bottom: 8px;
+  text-align: center;
+}
+
+.sp-label {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.sp-title {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 51px;
+  margin-top: 7px;
+  /* y=2316 */
+}
+
+.sp-grid {
+  margin-top: 32px;
+  /* container centers it; y=2399 */
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  /* col gap 24, row gap 24 */
+}
+
+.sp-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  transition: transform .3s, box-shadow .3s;
+}
+
+.sp-card:hover img {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.sp-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 27px;
+  margin-top: 16px;
+}
+
+.sp-card p {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--red);
+}
+
+/* ============ FOOTER (y=3269, 1440x323 #3c3c3c) ============ */
+.site-footer {
+  margin-top: 100px;
+}
+
+/* speakers end 3169 → 3269 */
+
+.footer-main {
+  background: var(--footer);
+  padding: 40px 0;
+  color: #fff;
+}
+
+/* Footer columns — mobile-first: wrapping flex row (below 1400px).
+   Exact Figma absolute positions are applied in min-width: 1400px below. */
+.footer-cols {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 32px;
+}
+
+.fcol {
+  position: static;
+}
+
+.fcol-1 {
+  flex: 1 1 300px;
+}
+
+.fcol-2 {
+  flex: 1 1 240px;
+}
+
+.fcol-3 {
+  flex: 1 1 300px;
+}
+
+.f-logo {
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.f-address {
+  /* font-size: 18px; */
+  font-weight: 400;
+  line-height: 27px;
+  margin-top: 16px;
+  /* y=3413 (logo ends 3378) */
+}
+
+.f-socials {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+  /* y=3518 */
+}
+
+.f-socials a {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: background .2s;
+}
+
+.f-socials a:hover {
+  background: var(--red);
+}
+
+.fcol h4 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 51px;
+  color: #fff;
+}
+
+.f-line {
+  width: 60px;
+  height: 2px;
+  background: var(--red);
+  margin-top: 5px;
+  /* line y=3365 */
+}
+
+.f-contact {
+  margin-top: 19px;
+}
+
+/* first item y=3384 */
+.f-contact li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 24px;
+}
+
+.f-contact li+li {
+  margin-top: 19px;
+}
+
+/* y=3384/3427/3470 */
+.f-contact i {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+  color: #fff;
+}
+
+.f-contact span {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+/* shared base for every contact link */
+.f-contact a {
+  color: inherit;
+  text-decoration: none;
+  transition: color .2s;
+}
+
+/* Rows whose anchor wraps icon + text take over the row layout (the flex +
+   16px icon gap). Scoped to DIRECT children so the two inline tel: links
+   inside the split phone row stay side by side instead of becoming
+   block-level flex boxes and stacking on separate lines. */
+.f-contact li > a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* tint the whole row on hover — including the phone icon, which now sits
+   outside any anchor and carries its own `color: #fff` that would otherwise
+   beat the inherited hover colour and leave it stranded on white. Row-level
+   rather than `a:hover` so it covers the split phone links too; every row's
+   text is a link, so the row and the link hover together regardless. */
+.f-contact li:hover,
+.f-contact li:hover i,
+.f-contact a:hover,
+.f-contact a:hover i {
+  color: #ffb3af;
+}
+
+.f-links {
+  margin-top: 19px;
+}
+
+.f-links li {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.f-links li+li {
+  margin-top: 8px;
+}
+
+/* y=3384/3416/3448/3480 */
+.f-links a {
+  position: relative;
+  padding-left: 32px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #fff;
+  transition: color .2s;
+}
+
+.f-links a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left: 10px solid #d9d9d9;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.f-links a:hover {
+  color: #ffb3af;
+}
+
+/* Bottom bar: white, 69px, pad 24/85 (fluid below 1440 to avoid overflow) */
+.footer-bottom {
+  background: #fff;
+  height: 69px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 5.9vw, 85px);
+}
+
+.fb-copy, .fb-crafted {
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20.2px;
+  color: #000;
+}
+
+.fb-crafted {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.fb-crafted img {
+  width: 87px;
+  height: 21px;
+  object-fit: contain;
+}
+
+/* ============ GO TO TOP BUTTON (fixed, bottom right) ============ */
+.go-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .28);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity .25s ease, transform .25s ease, visibility .25s, background .2s;
+  z-index: 90;
+}
+
+.go-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.go-top:hover {
+  background: #8f1e16;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 992px) {
+  .nav-toggle {
+    display: block;
+  }
+
+  .main-nav {
+    position: absolute;
+    top: 80px;
+    left: 0;
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .35s ease, padding .35s ease;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, .12);
+    z-index: 99;
+  }
+
+  .main-nav.open {
+    max-height: 420px;
+    padding: 12px 20px 20px;
+  }
+
+  .main-nav .nav-link {
+    width: 100%;
+    padding: 11px 0;
+    display: block;
+    text-align: left;
+  }
+
+  /* the in-header register dropdown is replaced by the floating one */
+  .main-nav .nav-dd {
+    display: none;
+  }
+
+  /* bottom sticky Register bar (mobile app style): white, shadow pointing up,
+     dropdown pops up above the bar instead of dropping down */
+  .reg-float {
+    display: flex;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, .14);
+  }
+
+  .reg-float .btn-register {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .reg-float .dd-menu {
+    top: auto;
+    bottom: calc(100% + 12px); /* open upward, above the bar */
+    left: 16px;
+    right: 16px;
+    margin-top: 0;
+    min-width: 0;
+  }
+
+  /* hover-bridge must sit below the menu so crossing the gap keeps it open */
+  .reg-float .dd-menu::before {
+    top: auto;
+    bottom: -14px;
+  }
+
+  body {
+    padding-bottom: 66px; /* keep the footer clear of the fixed bar */
+  }
+
+  .go-top {
+    bottom: 72px; /* float above the bottom bar */
+  }
+
+  .countdown {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .about-title, .sch-title, .sp-title {
+    font-size: 30px;
+    line-height: 40px;
+  }
+
+  .sch-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    align-items: start;
+  }
+
+  .sch-panel {
+    padding: 24px;
+  }
+
+  .day-tabs {
+    flex-wrap: wrap;
+  }
+
+  .tab-1, .tab-2 {
+    width: min(306px, 100%);
+  }
+
+  .sp-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .about-images .ai {
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand img {
+    width: 200px;
+    height: auto;
+  }
+
+  .header-bar {
+    height: 56px;
+    margin-top: 12px;
+  }
+
+  .site-header {
+    height: 80px;
+  }
+
+  /* countdown: small + full-width strip below 600px */
+  .countdown {
+    width: 100%;
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+    border-radius: 0;
+  }
+
+  .cd-box {
+    flex: 1;
+    width: auto;
+    height: 54px;
+    padding-bottom: 4px;
+    gap: 3px;
+  }
+
+  .cd-num {
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .cd-label {
+    font-size: 11px;
+  }
+
+  .about-label, .sch-label {
+    font-size: 16px;
+  }
+
+  .about-desc {
+    font-size: 14px;
+  }
+
+  .sp-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .sp-card h3 {
+    font-size: 15px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 6px;
+    height: auto;
+    padding: 14px 20px;
+    text-align: center;
+  }
+
+  .go-top {
+    right: 16px;
+    bottom: 72px; /* above the sticky bottom Register bar */
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+/* ============ DESKTOP LAYOUTS (mobile-first overrides) ============ */
+
+/* ---- Overview: side-by-side text + image cluster (Figma y=789 layout) ---- */
+@media (min-width: 993px) {
+  .about-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 48px;
+    /* Figma gap between 628px text col and image box at x=757 */
+  }
+
+  .about-text {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .about-images {
+    position: relative;
+    display: block;
+    flex: 0 1 603px;
+    max-width: 50%;
+    aspect-ratio: 603 / 441;
+    margin-top: 0;
+  }
+
+  .about-images .ai {
+    position: absolute;
+  }
+
+  /* Figma image coords scaled inside the 603x441 image box
+     (box origin = x757, y789 on the 1440 frame; 205x137 / 278x278 / 294x441) */
+  .ai-1 {
+    left: 13.10%;
+    top: 0;
+    width: 34.00%;
+    height: 31.07%;
+  }
+
+  .ai-2 {
+    left: 0;
+    top: 36.51%;
+    width: 46.10%;
+    height: 63.04%;
+  }
+
+  .ai-3 {
+    left: 50.91%;
+    top: 0;
+    width: 48.76%;
+    height: 100%;
+  }
+}
+
+/* ---- Footer: exact Figma absolute column positions (1440 frame) ---- */
+@media (min-width: 1400px) {
+  .footer-cols {
+    display: block;
+    min-height: 243px;
+  }
+
+  .fcol {
+    position: absolute;
+    top: 0;
+  }
+
+  .fcol-1 {
+    left: 0;
+    width: 411px;
+    flex: none;
+  }
+
+  .fcol-2 {
+    left: 432px;
+    width: 240px;
+    flex: none;
+  }
+
+  .fcol-3 {
+    left: 757px;
+    width: 520px;
+    flex: none;
+  }
+}
+
+@media (max-width: 1400px) {
+  .fcol h4 {
+    font-size: 22px;
+  }
+
+  .f-links a {
+    font-size: 14px;
+  }
+
+  .fcol-2 {
+    flex: 1 1 200px;
+  }
+}
+
+/* ============================================================
+   INNER PAGE HERO — compact band (300px desktop vs. the 540px home banner)
+   Dark gradient + red wash + diagonal texture + globe watermark.
+   ============================================================ */
+.page-hero {
+  position: relative;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 44px 0;
+  background: linear-gradient(112deg, #161616 0%, #262626 52%, #4a1a15 100%);
+  color: #fff;
+}
+
+/* fine diagonal texture */
+.page-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.035) 0 1px,
+    transparent 1px 14px
+  );
+  pointer-events: none;
+}
+
+/* soft red glow bleeding in from the right */
+.ph-glow {
+  position: absolute;
+  top: -42%;
+  right: -5%;
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(175, 37, 28, 0.5) 0%, rgba(175, 37, 28, 0) 68%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* oversized globe watermark — flex-centred (no transform, so GSAP can scale it) */
+.ph-icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 6%;
+  display: flex;
+  align-items: center;
+  font-size: 190px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.06);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ph-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.ph-crumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b8b8b8;
+}
+
+.ph-crumb a {
+  color: #fff;
+  transition: color .2s;
+}
+
+.ph-crumb a:hover {
+  color: #ff9d97;
+}
+
+.ph-sep {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.ph-crumb [aria-current] {
+  color: #ff8b84;
+}
+
+.ph-title {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-top: 14px;
+}
+
+.ph-desc {
+  max-width: 640px;
+  margin-top: 14px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 26px;
+  color: #d5d5d5;
+}
+
+.ph-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.ph-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 14px;
+  font-weight: 500;
+  color: #ececec;
+}
+
+.ph-meta i {
+  font-size: 13px;
+  color: #ff8b84;
+}
+
+/* red accent rule along the bottom edge */
+.ph-accent {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red) 0%, rgba(175, 37, 28, 0.18) 70%, transparent 100%);
+  z-index: 2;
+}
+
+/* ---- page variant of the speakers block: tighter top spacing ---- */
+.speakers.speakers-page {
+  margin-top: 64px;
+}
+
+/* ============================================================
+   INNER PAGE SPEAKER LISTING
+   Editorial cards: a compact square portrait with a red accent block, a
+   short red rule above the name, designation, and a bio that script.js
+   clamps behind a "Read more" toggle when it overflows. Cards alternate
+   tinted → white. No hover lift on the box (by request).
+   ============================================================ */
+.inner_speaker_listing {
+  position: relative;
+  display: grid;
+  /* smaller portrait column on desktop than the first pass (440px → 340px) */
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  padding: 40px;
+  /* RGB triple of this card's background, so the bio's fade scrim can ramp
+     from fully transparent to the exact card colour with no tint mismatch */
+  --bio-bg-rgb: 252, 243, 243;
+  background-color: #f9e9e887;
+  border: 1px solid rgba(175, 37, 28, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(175, 37, 28, 0.05);
+}
+
+.inner_speaker_listing.inner_speaker_listing_odd {
+  background-color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.07);
+  --bio-bg-rgb: 255, 255, 255;
+}
+
+.inner_speaker_listing_devider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(175, 37, 28, 0) 0%, rgba(175, 37, 28, 0.55) 50%, rgba(175, 37, 28, 0) 100%);
+  margin: 56px 0;
+}
+
+.inner_speaker_name {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: start;
+  margin: 0 0 10px 0;
+  color: var(--ink);
+}
+
+.inner_speaker_designation {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: start;
+  color: var(--red);
+  margin: 0 0 20px;
+  padding-bottom: 18px;
+  /* neutral hairline so the red rule above the name stays the only accent */
+  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+}
+
+.inner_speaker_contentbox {
+  position: relative;
+  min-width: 0;
+}
+
+/* short red rule above the name — replaces the old sequential number chip */
+.inner_speaker_contentbox::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  margin-bottom: 18px;
+  background: linear-gradient(90deg, var(--red) 0%, rgba(175, 37, 28, 0.3) 100%);
+}
+
+.inner_speaker_contentbox p {
+  text-align: start;
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  line-height: 1.75;
+  color: #3d3d3d;
+}
+
+.inner_speaker_contentbox p:last-child {
+  margin: 0;
+}
+
+/* ---- clamped bio + "Read more" toggle ---------------------------------
+   Base state is natural height. script.js measures the content and adds
+   .is-clamped only where the text actually overflows, so short bios never
+   show a toggle. Opening sets an inline max-height of the real scroll
+   height, then releases it to `none` once the transition finishes. ---- */
+.inner_speaker_bio {
+  position: relative;
+  min-width: 0;
+  /* preview height when truncated — script.js reads this to decide whether
+     a card overflows at all; redefined for phones further down */
+  --bio-clamp: 168px;
+  /* fade scrim height — sized to roughly the last two lines */
+  --bio-fade-h: 60px;
+}
+
+.inner_speaker_bio.is-clamped {
+  /* 6 lines at 16px / 1.75 — redefined on phones below */
+  max-height: var(--bio-clamp, 168px);
+  overflow: hidden;
+  transition: max-height .55s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Soft fade where the text is cut off, so the clamp never looks sliced.
+   Four eased stops rather than the old two: it starts fully transparent so
+   the line above stays readable, thickens through the middle, and lands on
+   100% of the card's own colour at the very bottom — which is what removes
+   the hard band the original produced by stopping at 88%. */
+.inner_speaker_bio.is-clamped:not(.is-open)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bio-fade-h, 60px);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--bio-bg-rgb), 0) 0%,
+    rgba(var(--bio-bg-rgb), 0.45) 40%,
+    rgba(var(--bio-bg-rgb), 0.9) 75%,
+    rgba(var(--bio-bg-rgb), 1) 100%
+  );
+  pointer-events: none;
+}
+
+.inner_speaker_more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1.5px solid rgba(175, 37, 28, 0.3);
+  background: transparent;
+  color: var(--red);
+  font-family: 'Work Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color .3s ease, color .3s ease;
+}
+
+/* author `display` would otherwise beat the UA [hidden] rule */
+.inner_speaker_more[hidden] {
+  display: none;
+}
+
+.inner_speaker_more i {
+  font-size: 11px;
+  transition: transform .35s ease;
+}
+
+.inner_speaker_more[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+
+.inner_speaker_more:focus-visible {
+  outline: 2px solid rgba(175, 37, 28, 0.5);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .inner_speaker_more:hover {
+    border-color: var(--red);
+    color: #8f1e16;
+  }
+}
+
+.inner_speaker_imgbox {
+  position: relative;
+  /* Single knob for the whole wipe. GSAP animates this on the box (a
+     pseudo-element can't be targeted directly) and BOTH the portrait and
+     the red block behind it read it, so they reveal left → right together.
+     Defaults to 0% = fully visible, so nothing is ever stuck hidden if GSAP
+     doesn't run (reduced motion, CDN failure). */
+  --wipe-r: 0%;
+}
+
+.inner_speaker_imgbox img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
+  clip-path: inset(0 var(--wipe-r) 0 0);
+}
+
+/* red accent block behind the top-right of the portrait (scales with it) */
+.inner_speaker_imgbox::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -18px;
+  right: -18px;
+  width: 34%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #af251c 0%, #d94034 100%);
+  clip-path: inset(0 var(--wipe-r) 0 0);
+}
+
+/* ============================================================
+   REGISTER CTA BAND (end of inner pages)
+   ============================================================ */
+.cta-band {
+  position: relative;
+  margin-top: 72px;
+  padding: 52px 0;
+  overflow: hidden;
+  background: linear-gradient(112deg, #af251c 0%, #8f1e16 48%, #2f2f2f 100%);
+  color: #fff;
+}
+
+.cta-orb {
+  position: absolute;
+  top: -90px;
+  right: -60px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.cta-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+
+.cta-text h2 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+}
+
+.cta-text p {
+  margin-top: 8px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.cta-band .btn-red {
+  margin-top: 0;
+  /* .btn-red carries a 16px top margin for the home page */
+}
+
+.cta-ghost {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+}
+
+.cta-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* the CTA ends flush against the footer — no 100px white gap */
+.cta-band + .site-footer {
+  margin-top: 0;
+}
+
+/* ============ INNER PAGE RESPONSIVE ============ */
+@media (max-width: 992px) {
+  .page-hero {
+    min-height: 260px;
+    padding: 36px 0;
+  }
+
+  .ph-title {
+    font-size: 34px;
+  }
+
+  .ph-icon {
+    right: 2%;
+    font-size: 130px;
+  }
+
+  .cta-text h2 {
+    font-size: 26px;
+    line-height: 34px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-hero {
+    min-height: 230px;
+    padding: 30px 0;
+  }
+
+  .ph-title {
+    font-size: 27px;
+  }
+
+  .ph-desc {
+    font-size: 15px;
+    line-height: 24px;
+  }
+
+  .ph-icon {
+    display: none;
+  }
+
+  .ph-meta {
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .ph-meta li {
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+
+  .cta-band {
+    padding: 40px 0;
+  }
+
+  .cta-actions {
+    width: 100%;
+  }
+
+  .cta-actions .btn-red {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+/* ============ SPEAKER LISTING RESPONSIVE ============ */
+@media (max-width: 1200px) {
+  .inner_speaker_listing {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    gap: 36px;
+    padding: 32px;
+  }
+
+  .inner_speaker_name {
+    font-size: 23px;
+  }
+
+  .inner_speaker_listing_devider {
+    margin: 44px 0;
+  }
+}
+
+/* tablet portrait & below — portrait stacks above the bio */
+@media (max-width: 992px) {
+  .inner_speaker_listing {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 26px;
+  }
+
+  .inner_speaker_imgbox {
+    max-width: 420px;
+  }
+
+  .inner_speaker_contentbox::before {
+    margin-bottom: 14px;
+  }
+}
+
+/* phones — portrait fills the card width, tighter type and a shorter clamp */
+@media (max-width: 600px) {
+  .inner_speaker_listing {
+    gap: 18px;
+    padding: 18px;
+  }
+
+  /* full-bleed portrait: no max-width cap on mobile */
+  .inner_speaker_imgbox {
+    max-width: 100%;
+  }
+
+  .inner_speaker_imgbox::after {
+    top: -12px;
+    right: -12px;
+    border-radius: 8px;
+  }
+
+  .inner_speaker_name {
+    font-size: 20px;
+  }
+
+  .inner_speaker_designation {
+    font-size: 14px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+  }
+
+  .inner_speaker_contentbox p {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .inner_speaker_bio {
+    /* 5 lines at 15px / 1.7 = 25.5px */
+    --bio-clamp: 128px;
+    /* shorter fade to stay in step with the tighter line box */
+    --bio-fade-h: 52px;
+  }
+
+  .inner_speaker_more {
+    margin-top: 15px;
+    font-size: 13px;
+  }
+
+  .inner_speaker_listing_devider {
+    margin: 32px 0;
+  }
+}
